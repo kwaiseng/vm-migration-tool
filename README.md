@@ -47,7 +47,7 @@ Requires vSphere 7.0U2+ (uses the `/api` REST endpoints).
 
 ## Run
 
-Needs Node 20+.
+Needs Node 18.18+ (20 LTS recommended).
 
 ```bash
 npm run install:all
