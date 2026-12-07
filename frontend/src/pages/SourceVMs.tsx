@@ -36,7 +36,7 @@ export function SourceVMs() {
 
       <div className="split">
         <VMTable vms={shown} selectedId={selectedId} onSelect={setSelectedId} />
-        {selectedId && <VMDetailPanel id={selectedId} />}
+        {selectedId && <VMDetailPanel id={selectedId} onPowerChanged={load} />}
       </div>
     </section>
   );

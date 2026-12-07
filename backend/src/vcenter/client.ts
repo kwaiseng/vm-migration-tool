@@ -21,11 +21,12 @@ async function login(): Promise<string> {
   return sessionId;
 }
 
-/** GET a vCenter API path, e.g. vcGet("/api/vcenter/vm"). Retries once on 401. */
-export async function vcGet<T>(path: string): Promise<T> {
+/** Call a vCenter API path. Retries once on 401 (expired session). */
+async function vcRequest(method: "GET" | "POST", path: string) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const sid = sessionId ?? (await login());
     const res = await fetch(`${url}${path}`, {
+      method,
       headers: { "vmware-api-session-id": sid },
       dispatcher,
     });
@@ -35,9 +36,28 @@ export async function vcGet<T>(path: string): Promise<T> {
     }
     if (!res.ok) {
       const body = await res.text();
-      throw new Error(`vCenter GET ${path} failed: HTTP ${res.status} ${body.slice(0, 200)}`);
+      throw new Error(`vCenter ${method} ${path} failed: HTTP ${res.status} ${vcErrorMessage(body)}`);
     }
-    return (await res.json()) as T;
+    return res;
   }
   throw new Error("vCenter session could not be established");
+}
+
+/** Pull the human-readable message out of a vSphere error body if there is one. */
+function vcErrorMessage(body: string): string {
+  try {
+    const j = JSON.parse(body);
+    return j?.messages?.[0]?.default_message ?? body.slice(0, 200);
+  } catch {
+    return body.slice(0, 200);
+  }
+}
+
+export async function vcGet<T>(path: string): Promise<T> {
+  const res = await vcRequest("GET", path);
+  return (await res.json()) as T;
+}
+
+export async function vcPost(path: string): Promise<void> {
+  await vcRequest("POST", path);
 }

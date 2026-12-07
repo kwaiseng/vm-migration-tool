@@ -33,6 +33,46 @@ export interface SourceVMDetail extends SourceVMSummary {
   nics: SourceNIC[];
 }
 
+export type PowerAction = "shutdown" | "poweroff";
+
+// ---------- migrations ----------
+
+export interface MigrationRequest {
+  sourceVmId: string;
+  targetName: string;    // k8s name, e.g. "win2025-svr-1"
+  namespace: string;
+  ipv4: string;
+  mac: string;           // lowercase xx:xx:xx:xx:xx:xx
+}
+
+export type StepStatus = "pending" | "running" | "done" | "failed";
+
+export interface MigrationStep {
+  key: "validate" | "datavolume" | "upload" | "import" | "manifest";
+  label: string;
+  status: StepStatus;
+  detail?: string;
+}
+
+export interface MigrationJob {
+  id: string;
+  request: MigrationRequest;
+  sourceName: string;
+  status: "running" | "succeeded" | "failed";
+  steps: MigrationStep[];
+  bytesTotal: number;
+  bytesDone: number;
+  startedAt: string;
+  finishedAt?: string;
+  error?: string;
+}
+
+/** Defaults the migrate form pre-fills from backend config. */
+export interface MigrationDefaults {
+  namespace: string;
+  storageClass: string;
+}
+
 export interface ApiError {
   error: string;
 }

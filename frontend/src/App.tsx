@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { SourceVMs } from "./pages/SourceVMs";
+import { Migrations } from "./pages/Migrations";
 
-// Pages are added here as milestones land (Migrations, KubeVirt VMs).
+// Pages are added here as milestones land (next: KubeVirt VMs).
 const PAGES = {
   source: { label: "vCenter VMs", component: SourceVMs },
+  migrations: { label: "Migrations", component: Migrations },
 } as const;
 
 type PageKey = keyof typeof PAGES;
