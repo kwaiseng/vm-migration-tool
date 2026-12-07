@@ -1,0 +1,56 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1c2430;
+  --muted: #6b7685;
+  --border: #dde2e8;
+  --accent: #2f6fde;
+  --ok: #1f8a4c;
+  --warn: #b5541b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body { margin: 0; }
+.app header {
+  display: flex; align-items: center; gap: 24px;
+  padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--border);
+}
+.app h1 { font-size: 18px; margin: 0; }
+nav button { background: none; border: none; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+nav button.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+main { padding: 24px; }
+
+.toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+input, button { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.toolbar button { background: var(--card); cursor: pointer; }
+.muted { color: var(--muted); font-size: 14px; }
+
+.split { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; }
+.split > :only-child { grid-column: 1 / -1; }
+
+.vm-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); }
+.vm-table th, .vm-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.vm-table th { color: var(--muted); font-weight: 600; }
+.vm-table tbody tr { cursor: pointer; }
+.vm-table tbody tr:hover { background: #f0f4fb; }
+.vm-table tr.selected { background: #e3ecfb; }
+
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.badge-powered_on { background: #dff3e6; color: var(--ok); }
+.badge-powered_off { background: #eceff3; color: var(--muted); }
+.badge-suspended { background: #fbeadf; color: var(--warn); }
+
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-size: 14px; }
+.panel h2 { margin: 0 0 12px; font-size: 16px; }
+.panel h3 { margin: 16px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+.panel dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px; margin: 0; }
+.panel dt { color: var(--muted); }
+.panel dd { margin: 0; }
+.panel ul { margin: 0; padding-left: 18px; }
+.panel code { font-size: 12px; word-break: break-all; }
+
+.error { color: var(--warn); background: #fbeadf; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+.blockers { margin-top: 16px; color: var(--warn); }
+.ready { margin-top: 16px; color: var(--ok); font-weight: 600; }
