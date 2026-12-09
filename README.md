@@ -9,7 +9,7 @@ Migrate VMware VMs to KubeVirt from a web UI.
 | 1 | List vCenter VMs, view details & migration readiness | ✅ |
 | 2 | Shut down / power off source VMs | ✅ |
 | 3 | Migrate: stream `-flat.vmdk` → DataVolume (live progress) → VirtualMachine manifest | ✅ |
-| 4 | KubeVirt VMs page: start / stop / console | next |
+| 4 | KubeVirt VMs page (all namespaces): start / stop / delete (optionally with disks) | ✅ |
 
 ## How a migration works
 
@@ -19,7 +19,7 @@ Migrate VMware VMs to KubeVirt from a web UI.
 4. **Finalise**: waits for the DataVolume to reach `Succeeded`.
 5. **VirtualMachine**: created `Halted`, using the vrf100 template (EFI/BIOS from vCenter, SATA disk + e1000e NIC + virtio-win CD for first boot).
 
-Then start it: `virtctl start <name> -n <namespace>`.
+Then start it from the **KubeVirt VMs** tab (or `virtctl start <name> -n <namespace>`).
 
 Jobs are kept in memory. If the backend restarts, the job list is cleared, but the DataVolumes/VMs it created stay in the cluster.
 
@@ -36,6 +36,7 @@ backend/src/
   kube/kubectl.ts          kubectl create/get wrapper (uses your kubeconfig)
   transfer/datavolume.ts   create upload DV, token, stream to CDI, wait for phase
   manifest/vm.ts           pure VirtualMachine builder (edit the template here)
+  kubevirt/vms.ts          list (all namespaces) / start / stop / delete destination VMs
   migrations/validate.ts   request validation
   migrations/jobs.ts       job list + step runner
   routes/                  thin HTTP layer
@@ -43,17 +44,24 @@ backend/src/
 frontend/src/
   api/                     one file per backend area
   hooks/usePolling.ts
-  pages/                   SourceVMs, Migrations
-  components/              VMTable, VMDetailPanel, PowerActions, MigrateForm, MigrationProgress
+  pages/                   SourceVMs, Migrations, KubeVirtVMs
+  components/              VMTable, VMDetailPanel, PowerActions, MigrateForm, MigrationProgress,
+                           KubeVirtVMTable, DeleteVMDialog
 ```
 
 Rule of thumb: **logic lives in backend modules, routes only call them, the frontend only talks to `/api`.**
+
+## KubeVirt VMs tab
+
+- Lists every VirtualMachine in all namespaces, with status, node and IP (from the running VMI). Refreshes every 5 s.
+- **Start / Stop** set `runStrategy` to `Always` / `Halted`, the same as `virtctl start/stop`. VMs that use the older `spec.running` field get that field toggled instead.
+- **Delete** requires typing the VM name. Disks are kept unless *Also delete its disks* is ticked; then each DataVolume/PVC the VM uses is deleted. With a Retain StorageClass (`nfs-vm`), the PV and the data on NFS stay until an admin removes them.
 
 ## Requirements (on the node that runs the backend, e.g. k8-2)
 
 - Node **18.18+** (20 LTS recommended)
 - The VMFS datastore mounted read-only at `VMFS_MOUNT` (see `scripts/vmfs-mount.sh`)
-- `kubectl` with a kubeconfig that can create DataVolumes, UploadTokenRequests and VirtualMachines
+- `kubectl` with a kubeconfig that can create DataVolumes and UploadTokenRequests, and list/patch/delete VirtualMachines, VMIs, DataVolumes and PVCs across namespaces
 - Network reach from this node to the `cdi-uploadproxy` service ClusterIP (normal on a cluster node). Otherwise set `CDI_UPLOADPROXY_URL`.
 - **Root**, because the vmfs6-fuse mount is only readable by root
 

@@ -34,3 +34,19 @@ export async function getObject<T = unknown>(kind: string, name: string, namespa
     throw e;
   }
 }
+
+/** kubectl get <kind> --all-namespaces -o json → items. */
+export async function listAllNamespaces<T = unknown>(kind: string): Promise<T[]> {
+  const out = JSON.parse(await kubectl(["get", kind, "--all-namespaces", "-o", "json"])) as { items: T[] };
+  return out.items ?? [];
+}
+
+/** kubectl patch <kind> <name> -n <ns> --type merge -p <patch>. */
+export async function mergePatch(kind: string, name: string, namespace: string, patch: object): Promise<void> {
+  await kubectl(["patch", kind, name, "-n", namespace, "--type", "merge", "-p", JSON.stringify(patch)]);
+}
+
+/** kubectl delete <kind> <name> -n <ns> --wait=false; ignores NotFound. */
+export async function deleteObject(kind: string, name: string, namespace: string): Promise<void> {
+  await kubectl(["delete", kind, name, "-n", namespace, "--ignore-not-found", "--wait=false"]);
+}

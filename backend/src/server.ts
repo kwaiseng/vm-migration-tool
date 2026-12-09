@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { config } from "./config.js";
 import { vcenterRouter } from "./routes/vcenter.js";
 import { migrationsRouter } from "./routes/migrations.js";
+import { kubevirtRouter } from "./routes/kubevirt.js";
 
 const app = express();
 app.use(express.json());
@@ -12,6 +13,7 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/vcenter", vcenterRouter);
 app.use("/api/migrations", migrationsRouter);
+app.use("/api/kubevirt", kubevirtRouter);
 
 // --- serve the built frontend in production ---
 const here = path.dirname(fileURLToPath(import.meta.url));

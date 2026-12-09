@@ -76,3 +76,22 @@ export interface MigrationDefaults {
 export interface ApiError {
   error: string;
 }
+
+// ---------- KubeVirt (destination) ----------
+
+export interface KubeVirtVM {
+  name: string;
+  namespace: string;
+  status: string;          // printableStatus: Running, Stopped, Starting, Stopping, Terminating, ...
+  runStrategy: string;     // Always, Halted, Manual, RerunOnFailure
+  ready: boolean;
+  cpuCores: number | null;
+  memory: string | null;   // e.g. "32768Mi"
+  node: string | null;     // from the running VMI
+  ipAddresses: string[];   // from the running VMI
+  disks: { name: string; claim: string }[]; // PVC / DataVolume names backing the VM
+  migratedFrom: string | null; // "vm-migrator/source" annotation if migrated by this tool
+  createdAt: string;
+}
+
+export type KubeVirtAction = "start" | "stop";

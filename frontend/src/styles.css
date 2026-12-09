@@ -87,3 +87,26 @@ button.danger { color: var(--warn); border-color: #e9b99c; }
 .progress { display: flex; align-items: center; gap: 10px; }
 .bar { flex: 1; height: 8px; background: #e6eaf0; border-radius: 4px; overflow: hidden; }
 .bar > div { height: 100%; background: var(--accent); transition: width 0.5s; }
+
+/* --- KubeVirt VMs --- */
+select { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+.small { font-size: 12px; }
+.kv-table td { vertical-align: middle; }
+.kv-table tbody tr { cursor: default; }
+.row-actions { white-space: nowrap; text-align: right; }
+.row-actions button { padding: 4px 10px; margin-left: 4px; font-size: 13px; }
+.kv-running { background: #dff3e6; color: var(--ok); }
+.kv-stopped { background: #eceff3; color: var(--muted); }
+.kv-starting, .kv-stopping, .kv-provisioning, .kv-migrating, .kv-waitingforvolumebinding { background: #e3ecfb; color: var(--accent); }
+.kv-terminating, .kv-crashloopbackoff, .kv-errorunschedulable, .kv-errorpvcnotfound, .kv-datavolumeerror, .kv-errimagepull, .kv-imagepullbackoff, .kv-unknown { background: #fbeadf; color: var(--warn); }
+.notice { color: var(--accent); background: #e3ecfb; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+
+/* --- dialog --- */
+.overlay { position: fixed; inset: 0; background: rgba(20, 28, 40, 0.45); display: grid; place-items: center; z-index: 10; }
+.dialog { background: var(--card); border-radius: 10px; padding: 20px; width: min(460px, 92vw); font-size: 14px; }
+.dialog h2 { margin: 0 0 12px; font-size: 16px; }
+.dialog label { display: grid; gap: 6px; margin: 12px 0; color: var(--muted); }
+.dialog label.check { display: flex; gap: 8px; align-items: center; color: var(--text); }
+.dialog input[type="checkbox"] { width: auto; }
+.warn { color: var(--warn); }
+button.danger-solid { background: var(--warn); color: #fff; border-color: var(--warn); }
